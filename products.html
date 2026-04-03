@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>НАША ПРОДУКЦІЯ | LANDTRUCK DEFENCE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;900&family=JetBrains+Mono:wght@300;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="grid-overlay"></div>
+  
+  <section style="padding: var(--spacing-xl) 0;">
+    <div class="container" style="margin-top: 100px;">
+      <div class="reveal">
+        <h1 class="stencil" style="font-size: 3.5rem;">КАТАЛОГ ПРОДУКЦІЇ</h1>
+        <p style="color: var(--text-secondary); max-width: 600px; margin-bottom: var(--spacing-lg);">
+          Наші рішення охоплюють широкий спектр тактичних завдань: від логістики до ударних автономних систем.
+        </p>
+      </div>
+
+      <div class="products-grid" id="products-list">
+        <!-- Products will be injected here from data.js -->
+      </div>
+    </div>
+  </section>
+
+  <script src="data.js"></script>
+  <script src="layout.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const list = document.getElementById('products-list');
+      products.forEach((p, index) => {
+        const card = document.createElement('div');
+        card.className = 'product-card reveal';
+        card.style.transitionDelay = (index * 0.2) + 's';
+        card.innerHTML = `
+          <img src="${p.image}" alt="${p.title}" class="product-image">
+          <span class="product-tag">${p.category}</span>
+          <h3>${p.title}</h3>
+          <p>${p.description}</p>
+          <div style="margin-top: 20px; font-family: var(--font-mono); font-size: 0.8rem; color: var(--accent-color);">
+            SPEC: ${p.specifications}
+          </div>
+          <button class="btn btn-sm" style="margin-top: 20px; width: 100%;">ДIЗНАТИСЯ БIЛЬШЕ</button>
+        `;
+        list.appendChild(card);
+      });
+    });
+  </script>
+</body>
+</html>

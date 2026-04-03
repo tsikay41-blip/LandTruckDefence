@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IСТОРIЯ | LANDTRUCK DEFENCE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;900&family=JetBrains+Mono:wght@300;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .timeline { position: relative; max-width: 1200px; margin: 150px auto 50px auto; padding: 40px 0; }
+    .timeline::after { content: ''; position: absolute; width: 1px; background-color: var(--accent-color); top: 0; bottom: 0; left: 50%; margin-left: -1px; }
+    .timeline-container { padding: 10px 40px; position: relative; background-color: inherit; width: 50%; }
+    .timeline-container::after { content: ''; position: absolute; width: 25px; height: 25px; right: -17px; background-color: var(--bg-color); border: 2px solid var(--accent-color); top: 15px; border-radius: 50%; z-index: 1; }
+    .left { left: 0; }
+    .right { left: 50%; }
+    .right::after { left: -16px; }
+    .content { padding: 20px 30px; background-color: var(--panel-bg); position: relative; border: var(--border-style); }
+    .content h2 { color: var(--accent-color); font-family: var(--font-mono); font-size: 1.5rem; margin-bottom: 10px; }
+    
+    @media screen and (max-width: 600px) {
+      .timeline::after { left: 31px; }
+      .timeline-container { width: 100%; padding-left: 70px; padding-right: 25px; }
+      .timeline-container::after { left: 15px; }
+      .right { left: 0%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="grid-overlay"></div>
+  
+  <div class="container" style="padding-top: 150px; text-align: center;">
+    <div class="reveal">
+      <h1 class="stencil" style="font-size: 3.5rem;">НАШ ШЛЯХ</h1>
+      <p style="color: var(--text-secondary); max-width: 600px; margin: 20px auto 50px auto;">Від невеликого конструкторського бюро до провідного постачальника оборонних рішень.</p>
+    </div>
+  </div>
+
+  <div class="timeline" id="history-list">
+    <!-- History will be injected here from data.js -->
+  </div>
+
+  <script src="data.js"></script>
+  <script src="layout.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const list = document.getElementById('history-list');
+      historyTimeline.forEach((item, index) => {
+        const side = index % 2 === 0 ? 'left' : 'right';
+        const div = document.createElement('div');
+        div.className = `timeline-container ${side} reveal`;
+        div.style.transitionDelay = (index * 0.2) + 's';
+        div.innerHTML = `
+          <div class="content">
+            <h2>${item.year}</h2>
+            <p>${item.event}</p>
+          </div>
+        `;
+        list.appendChild(div);
+      });
+    });
+  </script>
+</body>
+</html>

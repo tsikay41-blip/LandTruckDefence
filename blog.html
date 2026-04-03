@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>БЛОГ | LANDTRUCK DEFENCE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;900&family=JetBrains+Mono:wght@300;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .blog-page-grid { 
+      display: grid; 
+      grid-template-columns: 2fr 1fr; 
+      gap: var(--spacing-lg); 
+      margin-top: 150px; 
+    }
+    .blog-item { 
+      background: var(--panel-bg); 
+      border: var(--border-style); 
+      padding: var(--spacing-md); 
+      margin-bottom: var(--spacing-md); 
+      transition: border-color 0.3s ease; 
+    }
+    .blog-item:hover { border-color: var(--accent-color); }
+    .blog-meta { font-family: var(--font-mono); font-size: 0.8rem; color: var(--accent-color); margin-bottom: 10px; }
+    .blog-tags span { background: rgba(255, 255, 255, 0.1); padding: 2px 8px; font-size: 0.7rem; margin-right: 5px; }
+    .sidebar-widget { background: var(--panel-bg); border: var(--border-style); padding: var(--spacing-md); margin-bottom: var(--spacing-md); }
+    @media (max-width: 992px) { .blog-page-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="grid-overlay"></div>
+  
+  <div class="container blog-page-grid">
+    <main>
+      <div class="reveal">
+        <h1 class="stencil" style="font-size: 3rem;">НОВИНИ ТА АНАЛIТИКА</h1>
+        <p style="color: var(--text-secondary); margin-bottom: 50px;">Останні події у світі оборонних технологій.</p>
+      </div>
+      <div id="blog-container"></div>
+    </main>
+
+    <aside>
+      <div class="sidebar-widget">
+        <h4 class="stencil">ПIДПИСАТИСЯ</h4>
+        <p style="font-size: 0.9rem; margin-bottom: 15px;">Отримуйте наші оновлення першими.</p>
+        <input type="email" placeholder="YOUR@EMAIL.MIL" style="width: 100%; padding: 10px; background: transparent; border: 1px solid rgba(255,255,255,0.2); color: #fff; margin-bottom: 10px;">
+        <button class="btn btn-sm" style="width: 100%;">SUBMIT</button>
+      </div>
+      <div class="sidebar-widget">
+        <h4 class="stencil">КАТЕГОРIЇ</h4>
+        <ul style="list-style: none; font-family: var(--font-mono); font-size: 0.9rem;">
+          <li style="margin-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 5px;">UGV SYSTEMS (4)</li>
+          <li style="margin-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 5px;">ARMOR TECH (12)</li>
+          <li style="margin-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 5px;">CYBER SEC (8)</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="layout.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const container = document.getElementById('blog-container');
+      blogPosts.forEach((post, index) => {
+        const div = document.createElement('div');
+        div.className = 'blog-item reveal';
+        div.style.transitionDelay = (index * 0.15) + 's';
+        div.innerHTML = `
+          <div class="blog-meta">${post.date} | ${post.author}</div>
+          <h2>${post.title}</h2>
+          <p style="margin: 15px 0; color: var(--text-secondary);">${post.excerpt}</p>
+          <div class="blog-tags" style="margin-bottom: 20px;">
+            ${post.tags.map(tag => `<span>#${tag}</span>`).join('')}
+          </div>
+          <a href="#" class="btn btn-sm">ЧИТАТИ ДАЛI</a>
+        `;
+        container.appendChild(div);
+      });
+    });
+  </script>
+</body>
+</html>
