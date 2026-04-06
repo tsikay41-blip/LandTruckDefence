@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>БИТВА ТЕХНОЛОГІЙ | БЛОГ LANDTRUCK</title>
+  <meta name="description" content="Останні новини військових технологій, огляди нових розробок LandTruck та аналітика сучасного поля бою.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;900&family=JetBrains+Mono:wght@300;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .blog-page-grid { 
+      display: grid; 
+      grid-template-columns: 2fr 1fr; 
+      gap: var(--spacing-lg); 
+      margin-top: 150px; 
+    }
+    .blog-item { 
+      background: var(--panel-bg); 
+      border: var(--border-style); 
+      padding: var(--spacing-md); 
+      margin-bottom: var(--spacing-md); 
+      transition: border-color 0.3s ease; 
+    }
+    .blog-item:hover { border-color: var(--accent-color); }
+    .blog-meta { font-family: var(--font-mono); font-size: 0.8rem; color: var(--accent-color); margin-bottom: 10px; }
+    .blog-tags span { background: rgba(255, 255, 255, 0.1); padding: 2px 8px; font-size: 0.7rem; margin-right: 5px; }
+    .sidebar-widget { background: var(--panel-bg); border: var(--border-style); padding: var(--spacing-md); margin-bottom: var(--spacing-md); }
+    @media (max-width: 992px) { .blog-page-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="grid-overlay"></div>
+  
+  <div class="container blog-page-grid">
+    <main>
+      <div class="reveal">
+        <h1 class="stencil" style="font-size: 3rem;">НОВИНИ ТА АНАЛIТИКА</h1>
+        <p style="color: var(--text-secondary); margin-bottom: 50px;">Останні події у світі оборонних технологій.</p>
+      </div>
+      <div id="blog-container"></div>
+    </main>
+
+    <aside>
+      <div class="sidebar-widget">
+        <h4 class="stencil">ПIДПИСАТИСЯ</h4>
+        <p style="font-size: 0.9rem; margin-bottom: 15px;">Отримуйте наші оновлення першими.</p>
+        <input type="email" placeholder="YOUR@EMAIL.MIL" style="width: 100%; padding: 10px; background: transparent; border: 1px solid rgba(255,255,255,0.2); color: #fff; margin-bottom: 10px;">
+        <button class="btn btn-sm" style="width: 100%;">SUBMIT</button>
+      </div>
+      <div class="sidebar-widget">
+        <h4 class="stencil">КАТЕГОРIЇ</h4>
+        <ul style="list-style: none; font-family: var(--font-mono); font-size: 0.9rem;">
+          <li style="margin-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 5px;">UGV SYSTEMS (4)</li>
+          <li style="margin-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 5px;">ARMOR TECH (12)</li>
+          <li style="margin-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 5px;">CYBER SEC (8)</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <script src="layout.js"></script>
+  <script type="module">
+    import { supabase } from './supabase.js';
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const container = document.getElementById('blog-container');
+      
+      try {
+        const { data: posts, error } = await supabase
+          .from('blog_posts')
+          .select('*')
+          .order('created_at', { ascending: false });
+
+        if (error) throw error;
+
+        if (posts.length === 0) {
+          container.innerHTML = '<p style="color: var(--text-secondary);">Статей поки немає. Поверніться пізніше!</p>';
+          return;
+        }
+
+        posts.forEach((post, index) => {
+          const div = document.createElement('div');
+          div.className = 'blog-item reveal';
+          div.style.transitionDelay = (index * 0.15) + 's';
+          const dateStr = new Date(post.created_at).toLocaleDateString('uk-UA');
+          div.innerHTML = `
+            ${post.image_url ? `<img src="${post.image_url}" loading="lazy" style="width: 100%; height: 200px; object-fit: cover; margin-bottom: 20px; border: var(--border-style);">` : ''}
+            <div class="blog-meta">${dateStr} | ${post.author || "Редакція"}</div>
+            <h2>${post.title}</h2>
+            <p style="margin: 15px 0; color: var(--text-secondary);">${post.excerpt || ""}</p>
+            <div class="blog-tags" style="margin-bottom: 20px;">
+              ${(post.tags || []).map(tag => `<span>#${tag}</span>`).join('')}
+            </div>
+            <a href="post.html?id=${post.id}" class="btn btn-sm">ЧИТАТИ ДАЛI</a>
+          `;
+          container.appendChild(div);
+        });
+      } catch (err) {
+        console.error('Помилка при завантаженні блогу:', err.message);
+        container.innerHTML = '<p style="color: var(--accent-color);">Помилка з\'єднання з базою даних. Перевірте конфігурацію Supabase.</p>';
+      }
+    });
+  </script>
+</body>
+</html>

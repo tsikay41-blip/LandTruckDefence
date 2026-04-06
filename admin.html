@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ADMIN PANEL | LANDTRUCK DEFENCE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;900&family=JetBrains+Mono:wght@300;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .admin-form { background: var(--panel-bg); padding: var(--spacing-lg); border: var(--border-style); max-width: 800px; margin: 150px auto; display: none; }
+    .login-overlay { position: fixed; inset: 0; background: var(--bg-color); z-index: 2000; display: flex; align-items: center; justify-content: center; }
+    .login-box { background: var(--panel-bg); border: 2px solid var(--accent-color); padding: 50px; text-align: center; max-width: 400px; width: 90%; }
+    .form-group { margin-bottom: 20px; }
+    label { display: block; font-family: var(--font-mono); color: var(--accent-color); margin-bottom: 5px; font-size: 0.8rem; }
+    input, textarea { width: 100%; padding: 12px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); color: #fff; font-family: inherit; }
+    input:focus, textarea:focus { border-color: var(--accent-color); outline: none; }
+    .status-msg { margin-top: 20px; padding: 10px; display: none; }
+  </style>
+</head>
+<body>
+  <div class="grid-overlay"></div>
+
+  <!-- Supabase Auth Login Overlay -->
+  <div id="login-overlay" class="login-overlay">
+    <div class="login-box">
+      <h2 class="stencil" style="margin-bottom: 20px;">ТАКТИЧНИЙ ВХІД</h2>
+      <p style="font-size: 0.8rem; margin-bottom: 20px; opacity: 0.6;">АВТОРИЗАЦІЯ АДМІНІСТРАТОРА</p>
+      <input type="email" id="admin-email" placeholder="EMAIL (admin@test.com)" style="text-align: center; margin-bottom: 10px;">
+      <input type="password" id="admin-password" placeholder="PASSWORD" style="text-align: center; margin-bottom: 20px;">
+      <button id="login-btn" class="btn btn-primary" style="width: 100%; margin-bottom: 10px;">УВІЙТИ</button>
+      <button id="signup-btn" class="btn" style="width: 100%; font-size: 0.7rem; border-color: rgba(255,255,255,0.2);">ЗАРЕЄСТРУВАТИСЯ (Тимчасово)</button>
+      <p id="login-error" style="color: #ff4444; font-size: 0.8rem; margin-top: 15px; display: none;">ПОМИЛКА ВХОДУ</p>
+    </div>
+  </div>
+  
+  <div class="container">
+      <div id="admin-panel" class="admin-form">
+      <div style="display: flex; gap: 20px; border-bottom: 2px solid rgba(255,255,255,0.05); margin-bottom: 30px;">
+        <button id="tab-blog" class="stencil" style="background: none; border: none; color: var(--accent-color); padding: 10px; cursor: pointer; border-bottom: 2px solid var(--accent-color);">БЛОГ</button>
+        <button id="tab-products" class="stencil" style="background: none; border: none; color: var(--text-secondary); padding: 10px; cursor: pointer;">КАТАЛОГ</button>
+      </div>
+
+      <h1 id="panel-title" class="stencil" style="margin-bottom: 30px;">НОВА СТАТТЯ</h1>
+      
+      <!-- Container for Blog Form -->
+      <div id="blog-form-container">
+        <form id="post-form">
+          <input type="hidden" id="post-id">
+        <div class="form-group">
+          <label>ЗАГОЛОВОК</label>
+          <input type="text" id="title" required placeholder="Назва статті...">
+        </div>
+        
+        <div class="form-group">
+          <label>АВТОР</label>
+          <input type="text" id="author" placeholder="Ваше ім'я або посада">
+        </div>
+
+        <div class="form-group">
+          <label>КОРОТКИЙ ОПИС (EXCERPT)</label>
+          <textarea id="excerpt" rows="2" placeholder="Краткий вступ до статті..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>ТЕГИ (через кому)</label>
+          <input type="text" id="tags" placeholder="UGV, TECH, ARMOR">
+        </div>
+
+        <div class="form-group">
+          <label>URL ЧИ ФАЙЛ ЗОБРАЖЕННЯ (необов'язково)</label>
+          <div id="current-image-preview" style="margin-bottom: 10px; display: none;">
+            <p style="font-size: 0.75rem; color: var(--accent-color);">ПОТОЧНИЙ ФАЙЛ:</p>
+            <img id="preview-img" style="max-width: 100px; height: auto; border: 1px solid var(--accent-color);">
+          </div>
+          <input type="file" id="image-file" accept="image/*">
+          <p style="font-size: 0.7rem; color: var(--text-secondary); margin-top: 5px;">Або вставте посилання нижче:</p>
+          <input type="text" id="image-url" placeholder="https://example.com/image.jpg">
+        </div>
+
+        <div class="form-group">
+          <label>КОНТЕНТ</label>
+          <textarea id="content" rows="10" required placeholder="Повний текст статті..."></textarea>
+        </div>
+
+        </div>
+      </form>
+    </div>
+
+    <!-- Container for Product Form (Hidden by default) -->
+    <div id="product-form-container" style="display: none;">
+      <form id="product-form">
+        <input type="hidden" id="prod-id">
+        <div class="form-group">
+          <label>НАЗВА ТЕХНІКИ</label>
+          <input type="text" id="prod-title" required placeholder="Назва моделі...">
+        </div>
+        <div class="form-group">
+          <label>КАТЕГОРІЯ (напр. UGV, БРОНЕМАШИНА)</label>
+          <input type="text" id="prod-category" placeholder="Клас техніки">
+        </div>
+        <div class="form-group">
+          <label>КОРОТКИЙ ОПИС</label>
+          <textarea id="prod-desc" rows="3" placeholder="Загальний опис можливостей..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>ТЕХНІЧНІ СПЕЦИФІКАЦІЇ</label>
+          <input type="text" id="prod-specs" placeholder="Броня, швидкість, озброєння...">
+        </div>
+        <div class="form-group">
+          <label>ФАЙЛ ЗОБРАЖЕННЯ (необов'язково)</label>
+          <input type="file" id="prod-image-file" accept="image/*">
+          <input type="text" id="prod-image-url" placeholder="Або пряме посилання..." style="margin-top: 10px;">
+        </div>
+        <div style="display: flex; gap: 10px;">
+          <button type="submit" id="prod-submit-btn" class="btn btn-primary" style="flex: 1;">ЗБЕРЕГТИ ПРОДУКТ</button>
+          <button type="button" id="prod-clear-btn" class="btn" style="flex: 0.4;">СКИД</button>
+        </div>
+      </form>
+    </div>
+
+      <div id="status" class="status-msg"></div>
+
+      <hr style="margin: 50px 0; border: 0; border-top: 1px solid rgba(255,255,255,0.05);">
+      <h2 id="list-title" class="stencil" style="margin-bottom: 20px; font-size: 1.2rem;">ВАШІ СТАТТІ</h2>
+      <div id="admin-list" style="max-height: 400px; overflow-y: auto;">
+        <p style="color: var(--text-secondary);">Завантаження списку...</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="layout.js"></script>
+  <script type="module">
+    import { supabase } from './supabase.js';
+
+    // Proper Supabase Auth Logic
+    const loginOverlay = document.getElementById('login-overlay');
+    const adminPanel = document.getElementById('admin-panel');
+    const emailInput = document.getElementById('admin-email');
+    const passwordInput = document.getElementById('admin-password');
+    const loginBtn = document.getElementById('login-btn');
+    const signupBtn = document.getElementById('signup-btn');
+    const loginError = document.getElementById('login-error');
+
+    // Check current session
+    async function checkUser() {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session) {
+        loginOverlay.style.display = 'none';
+        adminPanel.style.display = 'block';
+      }
+    }
+    checkUser();
+
+    // Login logic
+    loginBtn.addEventListener('click', async () => {
+      loginError.style.display = 'none';
+      const email = emailInput.value;
+      const password = passwordInput.value;
+
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+
+      if (error) {
+        loginError.style.display = 'block';
+        loginError.textContent = 'ПОМИЛКА: ' + error.message;
+      } else {
+        loginOverlay.style.display = 'none';
+        adminPanel.style.display = 'block';
+      }
+    });
+
+    // Temp signup logic (Remove this after successful account creation)
+    signupBtn.addEventListener('click', async () => {
+      loginError.style.display = 'none';
+      const email = emailInput.value;
+      const password = passwordInput.value;
+
+      const { data, error } = await supabase.auth.signUp({ email, password });
+
+      if (error) {
+        loginError.style.display = 'block';
+        loginError.textContent = 'ПОМИЛКА РЕЄСТРАЦІЇ: ' + error.message;
+      } else {
+        loginError.style.display = 'block';
+        loginError.style.color = '#00ff00';
+        loginError.textContent = 'УСПІХ! Перейдіть за посиланням у вашій пошті (admin@test.com) або підтвердіть користувача в панелі Supabase.';
+      }
+    });
+
+    const blogFormContainer = document.getElementById('blog-form-container');
+    const productFormContainer = document.getElementById('product-form-container');
+    const tabBlog = document.getElementById('tab-blog');
+    const tabProducts = document.getElementById('tab-products');
+    const panelTitle = document.getElementById('panel-title');
+    const listTitle = document.getElementById('list-title');
+
+    let currentTab = 'blog';
+
+    // Tab Switching
+    function switchTab(tab) {
+      currentTab = tab;
+      status.style.display = 'none';
+      if (tab === 'blog') {
+        blogFormContainer.style.display = 'block';
+        productFormContainer.style.display = 'none';
+        tabBlog.style.color = 'var(--accent-color)';
+        tabBlog.style.borderBottom = '2px solid var(--accent-color)';
+        tabProducts.style.color = 'var(--text-secondary)';
+        tabProducts.style.borderBottom = 'none';
+        panelTitle.textContent = 'НОВА СТАТТЯ';
+        listTitle.textContent = 'ВАШІ СТАТТІ';
+        loadPostsForAdmin();
+      } else {
+        blogFormContainer.style.display = 'none';
+        productFormContainer.style.display = 'block';
+        tabProducts.style.color = 'var(--accent-color)';
+        tabProducts.style.borderBottom = '2px solid var(--accent-color)';
+        tabBlog.style.color = 'var(--text-secondary)';
+        tabBlog.style.borderBottom = 'none';
+        panelTitle.textContent = 'НОВИЙ ПРОДУКТ';
+        listTitle.textContent = 'КАТАЛОГ ТЕХНІКИ';
+        loadProductsForAdmin();
+      }
+    }
+
+    tabBlog.addEventListener('click', () => switchTab('blog'));
+    tabProducts.addEventListener('click', () => switchTab('products'));
+
+    const form = document.getElementById('post-form');
+    const productForm = document.getElementById('product-form');
+    const status = document.getElementById('status');
+    const submitBtn = document.getElementById('submit-btn');
+    const prodSubmitBtn = document.getElementById('prod-submit-btn');
+    const clearBtn = document.getElementById('clear-btn');
+    const prodClearBtn = document.getElementById('prod-clear-btn');
+    const postsList = document.getElementById('admin-list');
+    const currentImgPreview = document.getElementById('current-image-preview');
+    const previewImg = document.getElementById('preview-img');
+
+    // Load blog posts
+    async function loadPostsForAdmin() {
+      const { data, error } = await supabase.from('blog_posts').select('*').order('created_at', { ascending: false });
+      if (error) return;
+      postsList.innerHTML = data.map(post => `
+        <div class="admin-item" style="padding: 15px; border: 1px solid rgba(255,255,255,0.05); margin-bottom: 5px; display: flex; justify-content: space-between; align-items: center;">
+          <div><strong>${post.title}</strong><br><small>${new Date(post.created_at).toLocaleDateString()}</small></div>
+          <button class="btn btn-sm edit-post-btn" data-id="${post.id}">EDIT</button>
+        </div>
+      `).join('');
+      document.querySelectorAll('.edit-post-btn').forEach(btn => btn.onclick = () => editPost(btn.dataset.id, data));
+    }
+
+    // Load products
+    async function loadProductsForAdmin() {
+      const { data, error } = await supabase.from('products').select('*').order('created_at', { ascending: false });
+      if (error) return;
+      postsList.innerHTML = data.map(p => `
+        <div class="admin-item" style="padding: 15px; border: 1px solid rgba(255,255,255,0.05); margin-bottom: 5px; display: flex; justify-content: space-between; align-items: center;">
+          <div><strong>${p.title}</strong><br><small>${p.category}</small></div>
+          <button class="btn btn-sm edit-prod-btn" data-id="${p.id}">EDIT</button>
+        </div>
+      `).join('');
+      document.querySelectorAll('.edit-prod-btn').forEach(btn => btn.onclick = () => editProduct(btn.dataset.id, data));
+    }
+
+    function editPost(id, data) {
+      const post = data.find(p => p.id === id);
+      document.getElementById('post-id').value = post.id;
+      document.getElementById('title').value = post.title;
+      document.getElementById('author').value = post.author || '';
+      document.getElementById('excerpt').value = post.excerpt || '';
+      document.getElementById('tags').value = (post.tags || []).join(', ');
+      document.getElementById('content').value = post.content;
+      document.getElementById('image-url').value = post.image_url || '';
+      panelTitle.textContent = 'РЕДАГУВАННЯ СТАТТІ';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function editProduct(id, data) {
+      const p = data.find(prod => prod.id === id);
+      document.getElementById('prod-id').value = p.id;
+      document.getElementById('prod-title').value = p.title;
+      document.getElementById('prod-category').value = p.category || '';
+      document.getElementById('prod-desc').value = p.description || '';
+      document.getElementById('prod-specs').value = p.specifications || '';
+      document.getElementById('prod-image-url').value = p.image_url || '';
+      panelTitle.textContent = 'РЕДАГУВАННЯ ПРОДУКТУ';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Auth Init
+    async function initAdmin() {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session) {
+        loginOverlay.style.display = 'none';
+        adminPanel.style.display = 'block';
+        loadPostsForAdmin();
+      }
+    }
+    initAdmin();
+
+    // Handlers
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('post-id').value;
+      const data = {
+        title: document.getElementById('title').value,
+        author: document.getElementById('author').value,
+        excerpt: document.getElementById('excerpt').value,
+        tags: document.getElementById('tags').value.split(',').map(t => t.trim()),
+        content: document.getElementById('content').value,
+        image_url: document.getElementById('image-url').value
+      };
+      
+      const file = document.getElementById('image-file').files[0];
+      if (file) {
+        const path = `${Date.now()}_${file.name}`;
+        await supabase.storage.from('blog-images').upload(path, file);
+        const { data: urlData } = supabase.storage.from('blog-images').getPublicUrl(path);
+        data.image_url = urlData.publicUrl;
+      }
+
+      const { error } = id ? await supabase.from('blog_posts').update(data).eq('id', id) : await supabase.from('blog_posts').insert([data]);
+      if (!error) { status.textContent = 'Успішно!'; loadPostsForAdmin(); form.reset(); document.getElementById('post-id').value = ''; }
+    };
+
+    productForm.onsubmit = async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('prod-id').value;
+      const data = {
+        title: document.getElementById('prod-title').value,
+        category: document.getElementById('prod-category').value,
+        description: document.getElementById('prod-desc').value,
+        specifications: document.getElementById('prod-specs').value,
+        image_url: document.getElementById('prod-image-url').value
+      };
+      
+      const file = document.getElementById('prod-image-file').files[0];
+      if (file) {
+        const path = `products/${Date.now()}_${file.name}`;
+        await supabase.storage.from('blog-images').upload(path, file);
+        const { data: urlData } = supabase.storage.from('blog-images').getPublicUrl(path);
+        data.image_url = urlData.publicUrl;
+      }
+
+      const { error } = id ? await supabase.from('products').update(data).eq('id', id) : await supabase.from('products').insert([data]);
+      if (!error) { status.textContent = 'Продукт збережено!'; loadProductsForAdmin(); productForm.reset(); document.getElementById('prod-id').value = ''; }
+    };
+  </script>
+</body>
+</html>

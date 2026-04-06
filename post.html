@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>СТАТТЯ | LANDTRUCK DEFENCE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;900&family=JetBrains+Mono:wght@300;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .post-detail { max-width: 900px; margin: 150px auto; padding: 0 var(--spacing-md); }
+    .post-header { border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 30px; margin-bottom: 50px; }
+    .post-title { font-size: 3.5rem; line-height: 1.1; margin-bottom: 20px; }
+    .post-meta { font-family: var(--font-mono); color: var(--accent-color); font-size: 0.9rem; }
+    .post-content { line-height: 1.8; color: var(--text-primary); font-size: 1.1rem; }
+    .post-content p { margin-bottom: 30px; }
+    .post-tags { margin-top: 50px; }
+    .post-tags span { background: rgba(255,255,255,0.1); padding: 5px 15px; font-size: 0.8rem; margin-right: 10px; font-family: var(--font-mono); }
+    .back-btn { display: inline-block; margin-bottom: 40px; color: var(--accent-color); font-family: var(--font-mono); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="grid-overlay"></div>
+  
+  <div class="container post-detail">
+    <a href="blog.html" class="back-btn">&larr; ПОВЕРНУТИСЯ ДО БЛОГУ</a>
+    <div id="post-container">
+      <p style="color: var(--text-secondary);">Завантаження статті...</p>
+    </div>
+  </div>
+
+  <script src="layout.js"></script>
+  <script type="module">
+    import { supabase } from './supabase.js';
+
+    async function loadPost() {
+      const container = document.getElementById('post-container');
+      const urlParams = new URLSearchParams(window.location.search);
+      const postId = urlParams.get('id');
+
+      if (!postId) {
+        container.innerHTML = '<h2>Статтю не знайдено</h2>';
+        return;
+      }
+
+      try {
+        const { data: post, error } = await supabase
+          .from('blog_posts')
+          .select('*')
+          .eq('id', postId)
+          .single();
+
+        if (error) throw error;
+
+        const dateStr = new Date(post.created_at).toLocaleDateString('uk-UA');
+        container.innerHTML = `
+          <div class="post-header">
+            <div class="post-meta">${dateStr} | ${post.author || "Редакція"}</div>
+            <h1 class="post-title stencil">${post.title}</h1>
+            ${post.image_url ? `<img src="${post.image_url}" style="width: 100%; max-height: 500px; object-fit: cover; margin-top: 30px; border: var(--border-style);">` : ''}
+          </div>
+          <div class="post-content">
+            ${post.content.split('\n').map(p => p.trim() ? `<p>${p}</p>` : '').join('')}
+          </div>
+          <div class="post-tags">
+            ${(post.tags || []).map(tag => `<span>#${tag}</span>`).join('')}
+          </div>
+        `;
+        document.title = `${post.title} | LANDTRUCK DEFENCE`;
+      } catch (err) {
+        container.innerHTML = `<h2>Помилка: ${err.message}</h2>`;
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadPost);
+  </script>
+</body>
+</html>
