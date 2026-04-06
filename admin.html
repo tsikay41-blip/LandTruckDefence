@@ -40,6 +40,7 @@
       <div style="display: flex; gap: 20px; border-bottom: 2px solid rgba(255,255,255,0.05); margin-bottom: 30px;">
         <button id="tab-blog" class="stencil" style="background: none; border: none; color: var(--accent-color); padding: 10px; cursor: pointer; border-bottom: 2px solid var(--accent-color);">БЛОГ</button>
         <button id="tab-products" class="stencil" style="background: none; border: none; color: var(--text-secondary); padding: 10px; cursor: pointer;">КАТАЛОГ</button>
+        <button id="tab-settings" class="stencil" style="background: none; border: none; color: var(--text-secondary); padding: 10px; cursor: pointer;">НАЛАШТУВАННЯ</button>
       </div>
 
       <h1 id="panel-title" class="stencil" style="margin-bottom: 30px;">НОВА СТАТТЯ</h1>
@@ -120,6 +121,32 @@
       </form>
     </div>
 
+    <!-- Container for Site Settings Form -->
+    <div id="settings-form-container" style="display: none;">
+      <form id="settings-form">
+        <h3 class="stencil" style="margin-bottom: 15px; font-size: 0.9rem;">ГОЛОВНА СТОРІНКА (OFFER)</h3>
+        <div class="form-group">
+          <label>ЗАГОЛОВОК HERO</label>
+          <input type="text" id="set-hero-title">
+        </div>
+        <div class="form-group">
+          <label>ОПИС HERO</label>
+          <textarea id="set-hero-desc" rows="2"></textarea>
+        </div>
+
+        <h3 class="stencil" style="margin-top: 30px; margin-bottom: 15px; font-size: 0.9rem;">ФУТЕР (FOOTER)</h3>
+        <div class="form-group">
+          <label>ПРО КОМПАНІЮ</label>
+          <textarea id="set-footer-about" rows="3"></textarea>
+        </div>
+        <div class="form-group">
+          <label>КОНТАКТНА ІНФОРМАЦІЯ (можна кілька рядків)</label>
+          <textarea id="set-footer-contact" rows="3"></textarea>
+        </div>
+        <button type="submit" id="set-submit-btn" class="btn btn-primary" style="width: 100%;">ЗБЕРЕГТИ ВСІ НАЛАШТУВАННЯ</button>
+      </form>
+    </div>
+
       <div id="status" class="status-msg"></div>
 
       <hr style="margin: 50px 0; border: 0; border-top: 1px solid rgba(255,255,255,0.05);">
@@ -190,8 +217,10 @@
 
     const blogFormContainer = document.getElementById('blog-form-container');
     const productFormContainer = document.getElementById('product-form-container');
+    const settingsFormContainer = document.getElementById('settings-form-container');
     const tabBlog = document.getElementById('tab-blog');
     const tabProducts = document.getElementById('tab-products');
+    const tabSettings = document.getElementById('tab-settings');
     const panelTitle = document.getElementById('panel-title');
     const listTitle = document.getElementById('list-title');
 
@@ -201,50 +230,53 @@
     function switchTab(tab) {
       currentTab = tab;
       status.style.display = 'none';
+      [tabBlog, tabProducts, tabSettings].forEach(t => { t.style.color = 'var(--text-secondary)'; t.style.borderBottom = 'none'; });
+      blogFormContainer.style.display = 'none';
+      productFormContainer.style.display = 'none';
+      settingsFormContainer.style.display = 'none';
+      listTitle.parentElement.style.display = 'block';
+
       if (tab === 'blog') {
         blogFormContainer.style.display = 'block';
-        productFormContainer.style.display = 'none';
         tabBlog.style.color = 'var(--accent-color)';
         tabBlog.style.borderBottom = '2px solid var(--accent-color)';
-        tabProducts.style.color = 'var(--text-secondary)';
-        tabProducts.style.borderBottom = 'none';
         panelTitle.textContent = 'НОВА СТАТТЯ';
         listTitle.textContent = 'ВАШІ СТАТТІ';
         loadPostsForAdmin();
-      } else {
-        blogFormContainer.style.display = 'none';
+      } else if (tab === 'products') {
         productFormContainer.style.display = 'block';
         tabProducts.style.color = 'var(--accent-color)';
         tabProducts.style.borderBottom = '2px solid var(--accent-color)';
-        tabBlog.style.color = 'var(--text-secondary)';
-        tabBlog.style.borderBottom = 'none';
         panelTitle.textContent = 'НОВИЙ ПРОДУКТ';
         listTitle.textContent = 'КАТАЛОГ ТЕХНІКИ';
         loadProductsForAdmin();
+      } else if (tab === 'settings') {
+        settingsFormContainer.style.display = 'block';
+        tabSettings.style.color = 'var(--accent-color)';
+        tabSettings.style.borderBottom = '2px solid var(--accent-color)';
+        panelTitle.textContent = 'НАЛАШТУВАННЯ САЙТУ';
+        listTitle.parentElement.style.display = 'none';
+        loadSettingsForAdmin();
       }
     }
 
-    tabBlog.addEventListener('click', () => switchTab('blog'));
-    tabProducts.addEventListener('click', () => switchTab('products'));
+    tabBlog.onclick = () => switchTab('blog');
+    tabProducts.onclick = () => switchTab('products');
+    tabSettings.onclick = () => switchTab('settings');
 
     const form = document.getElementById('post-form');
     const productForm = document.getElementById('product-form');
+    const settingsForm = document.getElementById('settings-form');
     const status = document.getElementById('status');
-    const submitBtn = document.getElementById('submit-btn');
-    const prodSubmitBtn = document.getElementById('prod-submit-btn');
-    const clearBtn = document.getElementById('clear-btn');
-    const prodClearBtn = document.getElementById('prod-clear-btn');
     const postsList = document.getElementById('admin-list');
-    const currentImgPreview = document.getElementById('current-image-preview');
-    const previewImg = document.getElementById('preview-img');
 
     // Load blog posts
     async function loadPostsForAdmin() {
       const { data, error } = await supabase.from('blog_posts').select('*').order('created_at', { ascending: false });
       if (error) return;
       postsList.innerHTML = data.map(post => `
-        <div class="admin-item" style="padding: 15px; border: 1px solid rgba(255,255,255,0.05); margin-bottom: 5px; display: flex; justify-content: space-between; align-items: center;">
-          <div><strong>${post.title}</strong><br><small>${new Date(post.created_at).toLocaleDateString()}</small></div>
+        <div style="padding: 15px; border: 1px solid rgba(255,255,255,0.05); margin-bottom: 5px; display: flex; justify-content: space-between; align-items: center;">
+          <div><strong>${post.title}</strong></div>
           <button class="btn btn-sm edit-post-btn" data-id="${post.id}">EDIT</button>
         </div>
       `).join('');
@@ -256,12 +288,33 @@
       const { data, error } = await supabase.from('products').select('*').order('created_at', { ascending: false });
       if (error) return;
       postsList.innerHTML = data.map(p => `
-        <div class="admin-item" style="padding: 15px; border: 1px solid rgba(255,255,255,0.05); margin-bottom: 5px; display: flex; justify-content: space-between; align-items: center;">
-          <div><strong>${p.title}</strong><br><small>${p.category}</small></div>
+        <div style="padding: 15px; border: 1px solid rgba(255,255,255,0.05); margin-bottom: 5px; display: flex; justify-content: space-between; align-items: center;">
+          <div><strong>${p.title}</strong></div>
           <button class="btn btn-sm edit-prod-btn" data-id="${p.id}">EDIT</button>
         </div>
       `).join('');
       document.querySelectorAll('.edit-prod-btn').forEach(btn => btn.onclick = () => editProduct(btn.dataset.id, data));
+    }
+
+    // Load settings
+    async function loadSettingsForAdmin() {
+      status.style.display = 'block';
+      status.style.color = 'var(--text-primary)';
+      status.textContent = 'Завантаження налаштувань...';
+      
+      try {
+        const { data, error } = await supabase.from('site_settings').select('*');
+        if (error) throw error;
+        
+        data.forEach(s => {
+          const input = document.getElementById(`set-${s.key.replace(/_/g, '-')}`);
+          if (input) input.value = s.value;
+        });
+        status.style.display = 'none';
+      } catch (err) {
+        status.textContent = 'Помилка завантаження: ' + err.message;
+        status.style.color = '#ff4444';
+      }
     }
 
     function editPost(id, data) {
@@ -274,7 +327,7 @@
       document.getElementById('content').value = post.content;
       document.getElementById('image-url').value = post.image_url || '';
       panelTitle.textContent = 'РЕДАГУВАННЯ СТАТТІ';
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0 });
     }
 
     function editProduct(id, data) {
@@ -286,7 +339,7 @@
       document.getElementById('prod-specs').value = p.specifications || '';
       document.getElementById('prod-image-url').value = p.image_url || '';
       panelTitle.textContent = 'РЕДАГУВАННЯ ПРОДУКТУ';
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0 });
     }
 
     // Auth Init
@@ -300,7 +353,6 @@
     }
     initAdmin();
 
-    // Handlers
     form.onsubmit = async (e) => {
       e.preventDefault();
       const id = document.getElementById('post-id').value;
@@ -312,21 +364,14 @@
         content: document.getElementById('content').value,
         image_url: document.getElementById('image-url').value
       };
-      
-      const file = document.getElementById('image-file').files[0];
-      if (file) {
-        const path = `${Date.now()}_${file.name}`;
-        await supabase.storage.from('blog-images').upload(path, file);
-        const { data: urlData } = supabase.storage.from('blog-images').getPublicUrl(path);
-        data.image_url = urlData.publicUrl;
-      }
-
       const { error } = id ? await supabase.from('blog_posts').update(data).eq('id', id) : await supabase.from('blog_posts').insert([data]);
-      if (!error) { status.textContent = 'Успішно!'; loadPostsForAdmin(); form.reset(); document.getElementById('post-id').value = ''; }
+      if (!error) { status.style.display = 'block'; status.textContent = 'Статтю збережено!'; loadPostsForAdmin(); form.reset(); }
     };
 
     productForm.onsubmit = async (e) => {
       e.preventDefault();
+      status.style.display = 'block';
+      status.textContent = 'Зберігаю продукт та фото...';
       const id = document.getElementById('prod-id').value;
       const data = {
         title: document.getElementById('prod-title').value,
@@ -336,16 +381,51 @@
         image_url: document.getElementById('prod-image-url').value
       };
       
-      const file = document.getElementById('prod-image-file').files[0];
-      if (file) {
-        const path = `products/${Date.now()}_${file.name}`;
-        await supabase.storage.from('blog-images').upload(path, file);
-        const { data: urlData } = supabase.storage.from('blog-images').getPublicUrl(path);
-        data.image_url = urlData.publicUrl;
-      }
+      try {
+        const file = document.getElementById('prod-image-file').files[0];
+        if (file) {
+          const path = `products/${Date.now()}_${file.name}`;
+          const { error: uploadError } = await supabase.storage.from('blog-images').upload(path, file);
+          if (uploadError) throw uploadError;
+          const { data: urlData } = supabase.storage.from('blog-images').getPublicUrl(path);
+          data.image_url = urlData.publicUrl;
+        }
 
-      const { error } = id ? await supabase.from('products').update(data).eq('id', id) : await supabase.from('products').insert([data]);
-      if (!error) { status.textContent = 'Продукт збережено!'; loadProductsForAdmin(); productForm.reset(); document.getElementById('prod-id').value = ''; }
+        const { error } = id ? await supabase.from('products').update(data).eq('id', id) : await supabase.from('products').insert([data]);
+        if (error) throw error;
+        
+        status.textContent = 'Продукт збережено успішно!';
+        status.style.color = '#00ff00';
+        loadProductsForAdmin();
+        productForm.reset();
+        document.getElementById('prod-id').value = '';
+      } catch (err) {
+        status.textContent = 'Помилка: ' + err.message;
+        status.style.color = 'red';
+      }
+    };
+
+    // Handlers
+    settingsForm.onsubmit = async (e) => {
+      e.preventDefault();
+      status.style.display = 'block';
+      status.textContent = 'Збереження налаштувань...';
+      
+      const keys = ['hero_title', 'hero_desc', 'footer_about', 'footer_contact'];
+      const updates = keys.map(k => ({
+        key: k,
+        value: document.getElementById(`set-${k.replace(/_/g, '-')}`).value
+      }));
+
+      const { error } = await supabase.from('site_settings').upsert(updates);
+      
+      if (error) {
+        status.textContent = 'Помилка збереження: ' + error.message;
+        status.style.color = 'red';
+      } else {
+        status.textContent = 'Налаштування успішно оновлено!';
+        status.style.color = '#00ff00';
+      }
     };
   </script>
 </body>

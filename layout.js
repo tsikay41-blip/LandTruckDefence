@@ -24,19 +24,21 @@ const layout = {
           <div class="logo">
             <span class="logo-slash">//</span> LANDTRUCK
           </div>
-          <p>Лидер у розробці автономних бойових комплексів та броньованої техніки наступного покоління.</p>
+          <p id="footer-about-text">Лидер у розробці автономних бойових комплексів та броньованої техніки наступного покоління.</p>
         </div>
         <div class="footer-column">
           <h4>ПРОДУКТИ</h4>
-          <a href="#">Бронемашини</a>
-          <a href="#">UGV Роботи</a>
-          <a href="#">Модульні платформи</a>
+          <a href="products.html">Бронемашини</a>
+          <a href="products.html">UGV Роботи</a>
+          <a href="products.html">Модульні платформи</a>
         </div>
         <div class="footer-column">
           <h4>КОНТАКТИ</h4>
-          <p>Email: contact@landtruck.mil</p>
-          <p>Тел: +380 44 123 45 67</p>
-          <p>Київ, Україна</p>
+          <div id="footer-contact-text">
+            <p>Email: contact@landtruck.mil</p>
+            <p>Тел: +380 44 123 45 67</p>
+            <p>Київ, Україна</p>
+          </div>
         </div>
         <div class="footer-column">
           <h4>СЛІДКУЙТЕ</h4>
@@ -65,6 +67,29 @@ document.addEventListener('DOMContentLoaded', () => {
   const footerElement = document.createElement('div');
   footerElement.innerHTML = layout.footer;
   container.appendChild(footerElement);
+
+  // Global Site Settings fetcher (Dynamic content)
+  const loadSiteSettings = async () => {
+    try {
+      const { supabase } = await import('./supabase.js');
+      const { data, error } = await supabase.from('site_settings').select('*');
+      if (!error && data) {
+        data.forEach(s => {
+          const el = document.getElementById(`${s.key.replace(/_/g, '-')}-text`);
+          if (el) {
+            if (s.key === 'hero_title' || s.key === 'footer_contact') {
+              el.innerHTML = s.value.replace(/\n/g, '<br>');
+            } else {
+              el.textContent = s.value;
+            }
+          }
+        });
+      }
+    } catch (e) {
+      console.warn('Settings loader: Supabase not reachable or local file access issue.');
+    }
+  };
+  loadSiteSettings();
 
   // Set active link
   const currentPath = window.location.pathname.split('/').pop() || 'index.html';
